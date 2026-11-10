@@ -1,0 +1,11 @@
+{
+	"extends": "@inelcom/tsconfig/base.tsconfig.json",
+	"include": ["src"],
+	"exclude": ["dist", "build", "node_modules"],
+	"compilerOptions": {
+		"rootDir": "src",
+		"paths": {
+			"@/*": ["./src/*"]
+		}
+	}
+}

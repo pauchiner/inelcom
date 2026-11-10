@@ -1,0 +1,27 @@
+{
+	"$schema": "https://turbo.build/schema.json",
+	"ui": "tui",
+	"tasks": {
+		"lint": {
+			"cache": false
+		},
+		"format": {
+			"cache": false
+		},
+		"dev": {
+			"persistent": true,
+			"cache": false
+		},
+		"check": {
+			"dependsOn": ["^check"],
+			"cache": false
+		},
+		"build": {
+			"dependsOn": ["^build"],
+			"outputs": ["dist/**", ".output/**", ".vinxi/**"]
+		},
+		"generate-routes": {
+			"cache": false
+		}
+	}
+}

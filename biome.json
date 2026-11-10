@@ -2,7 +2,13 @@
 	"$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
 	"files": {
 		"ignoreUnknown": false,
-		"includes": ["**", "!**/routeTree.gen.ts", "!**/i18n"]
+		"includes": [
+			"**",
+			"!**/node_modules/**",
+			"!**/dist/**",
+			"!**/.turbo/**",
+			"!**/routeTree.gen.ts"
+		]
 	},
 	"linter": {
 		"enabled": true,
@@ -29,7 +35,14 @@
 				"noSvgWithoutTitle": "off"
 			},
 			"suspicious": {
-				"noConsole": { "level": "error", "options": { "allow": ["log"] } }
+				"noConsole": {
+					"level": "error",
+					"options": {
+						"allow": [
+							"log"
+						]
+					}
+				}
 			}
 		}
 	},

@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { DownloadIcon } from '@phosphor-icons/react';
 import {
   Button,
@@ -7,7 +8,7 @@ import {
   CodeBlockCopyButton,
   CodeBlockHeader,
   CodeBlockTitle
-} from './ui';
+} from '@inelcom/ui';
 
 interface Props {
   title: string;
@@ -17,7 +18,13 @@ interface Props {
 }
 
 export const ScriptCard = (props: Props) => {
-  const scriptUrl = `${window.location.origin}/data/${props.scriptName}`;
+  const [origin, setOrigin] = useState('');
+  useEffect(() => {
+    setOrigin(window.location.origin);
+  }, []);
+  const scriptUrl = origin
+    ? `${origin}/data/${props.scriptName}`
+    : `/data/${props.scriptName}`;
 
   const output = `curl -o ${props.scriptName} ${scriptUrl}
 chmod +x ./${props.scriptName}

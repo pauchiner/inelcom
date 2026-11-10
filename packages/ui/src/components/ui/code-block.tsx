@@ -1,8 +1,8 @@
-import * as React from 'react';
+import * as React from "react";
 import {cva, type VariantProps} from 'class-variance-authority';
 import {cn} from 'cn';
 
-import {Button} from '@/components/ui/button';
+import {Button} from './button';
 import {CheckIcon, CopyIcon} from '@phosphor-icons/react';
 
 const codeBlockVariants = cva(
@@ -144,6 +144,7 @@ function CodeBlockContent({
 			data-wrap={wrap || undefined}
 			data-numbered={lineNumbers || undefined}
 			dir="ltr"
+			// biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable code block needs keyboard focus
 			tabIndex={0}
 			style={{counterReset: `line ${startLine - 1}`, ...style}}
 			className={cn(
