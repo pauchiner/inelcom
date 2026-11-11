@@ -7,6 +7,8 @@
 			"!**/node_modules/**",
 			"!**/dist/**",
 			"!**/.turbo/**",
+			"!**/.wrangler/**",
+			"!**/src/generated/**",
 			"!**/routeTree.gen.ts"
 		]
 	},

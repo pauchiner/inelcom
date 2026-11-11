@@ -1,0 +1,8 @@
+{
+	"extends": "@inelcom/tsconfig/base.tsconfig.json",
+	"include": ["scripts/**/*.ts", "test/**/*.ts", "src/core/**/*.ts"],
+	"compilerOptions": {
+		"lib": ["ES2022"],
+		"types": ["bun", "node"]
+	}
+}

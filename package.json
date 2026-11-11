@@ -10,6 +10,7 @@
 		"check": "turbo check",
 		"lint": "turbo lint",
 		"format": "turbo format",
+		"test": "turbo test",
 		"generate-routes": "turbo generate-routes"
 	},
 	"devDependencies": {

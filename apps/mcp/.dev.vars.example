@@ -1,0 +1,3 @@
+# Local development only. Copy to .dev.vars and change the values.
+TEST_AUTH_USER=dev
+TEST_AUTH_PASSWORD=change-me
