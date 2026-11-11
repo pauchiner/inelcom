@@ -24,7 +24,7 @@ educativo.
 ## Objetivo
 
 - Recoger la topología, direccionamiento, VLANs y equipos de red del centro.
-- Dejar una referencia útil para soporte y futuras intervenciones.
+- Dejar una referencia útil para soporte y futuras intervenciones en portalsilo.edu.gva.es.
 
 ## Pendiente
 
