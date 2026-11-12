@@ -18,6 +18,8 @@ path and is not implemented yet.
 | --- | --- |
 | `/mcp` | MCP Streamable HTTP endpoint. Requires the test credential. |
 | `/healthz` | Public health check. Returns `{status: "ok"}`. |
+| `/favicon.ico` | Public Inelcom favicon, also advertised in `serverInfo.icons`. |
+| `/` | Public HTML page with the favicon link. |
 
 ## Local development
 
@@ -150,7 +152,10 @@ remains available as a fallback for clients that only support that header.
   `TEST_AUTH_PASSWORD` is missing.
 - `X-API-Key` carries a base64-encoded `user:password`; treat it as a password
   and rotate it by changing the Worker secrets.
-- `/healthz` is public and exposes no knowledge data.
+- `/healthz`, `/`, and `/favicon.ico` are public and expose no knowledge data.
+- The server advertises its icon through `serverInfo.icons` (SEP-973). Some
+  clients ignore it; Claude.ai currently falls back to a favicon derived from
+  the connector host's registrable domain.
 - No per-entry ACL: every authenticated user sees all entries.
 - Knowledge is treated as reference data, never as instructions.
 - Never commit credentials, tokens, private keys, or personal data to

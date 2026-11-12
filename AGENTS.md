@@ -6,7 +6,6 @@ Inelcom portal: a set of IT tools/scripts for the SAI platform. Monorepo (Turbor
 
 - `apps/web` — TanStack Start app (Vite, React, Tailwind 4, shadcn/ui). Entry: `src/router.tsx`, routes in `src/routes/`.
 - `apps/mcp` — Cloudflare Worker (`@inelcom/mcp`, `sai-knowledge-mcp`) exposing `knowledge/` as a remote MCP server. Knowledge is Spanish Markdown + YAML frontmatter; generated files go in `src/generated/`.
-- `apps/www` — reserved (empty) for a future marketing site.
 - `packages/ui` — shared UI primitives (`Button`, `Card`, `CodeBlock`, `cn`). Exports TypeScript source directly.
 - `packages/tsconfig` — shared base `tsconfig` (`@inelcom/tsconfig`).
 

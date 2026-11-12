@@ -16,12 +16,12 @@ The first real entries are things like:
 - `lliurex` — the Debian/KDE-based operating system used in Valencian schools.
 - `orj3` — the internal ticketing code for a Dell desktop model.
 
-The catalog currently has 77 entries:
+The catalog currently has 78 entries:
 
 - Hardware: 70 entries covering the public equipment catalog (`OR` desktops, `PR` laptops, `PI` interactive panels, servers, and thin clients). Codes that share the same vendor model are grouped into one entry with the other codes as aliases.
 - Network: `swj1`, `swj2`, `swj3` (Huawei switches).
 - Software: `lliurex`.
-- Projects: `revlan`, `rai`, `invag`.
+- Projects: `revlan`, `rai`, `invag`, `aprovisionamiento`.
 
 Catalog data (code, designation, expediente, warranty, and model-specific manuals) is transcribed from the public equipment catalog. Detailed specs and known issues stay under `Pendiente` until they can be confirmed: the knowledge base must not invent hardware details.
 
@@ -143,7 +143,7 @@ apps/mcp/
 │   ├── build-knowledge.ts         # parse, validate, index, emit
 │   └── query-knowledge.ts         # local CLI to test search
 ├── src/
-│   ├── worker.ts                  # Test auth, /healthz, /mcp
+│   ├── worker.ts                  # Test auth, /healthz, /mcp, /favicon.ico
 │   ├── env.ts                     # typed environment
 │   ├── auth/
 │   │   └── test-auth.ts           # Shared test credential (X-API-Key)
@@ -511,7 +511,8 @@ Tools are the primary interface because ChatGPT's compatibility path is tool-bas
 ## 9. Authentication and security
 
 This is internal SAI data. The test deployment is not public: every route
-except `/healthz` requires the shared test credential.
+except the static assets (`/`, `/favicon.ico`, `/healthz`) requires the shared
+test credential.
 
 ### 9.1 Test phase: shared credential in `X-API-Key`
 
@@ -524,6 +525,8 @@ except `/healthz` requires the shared test credential.
 - `Authorization: Basic ...` remains a fallback for clients that only support
   the standard header.
 - `/healthz` is public and returns only `{status: "ok"}`.
+- `/favicon.ico` and `/` are public static assets for branding; the server also
+  advertises the icon through `serverInfo.icons` (SEP-973).
 - The static credential is a temporary gate, not the production design. It uses
   a single shared credential, has no per-user audit, and relies on a client
   feature that is still in beta.
@@ -749,7 +752,7 @@ Suggested scripts:
 | --- | --- | --- | --- |
 | 1 | Which identity provider does SAI use: Microsoft Entra ID, Google Workspace, or Cloudflare one-time PIN? | Open | Needed for Phase 4; Cloudflare Access federating the existing SAI IdP, OTP only for the pilot. |
 | 2 | Which custom domain and Cloudflare account should host the Worker? | Open | Needed for production; `mcp.<sai-domain>` with `workers.dev` disabled. |
-| 3 | Roughly how many entries and how large is the corpus in year one? | Open | 77 entries now (70 hardware); under 500 entries and bundle them; revisit at ~5 MB. |
+| 3 | Roughly how many entries and how large is the corpus in year one? | Open | 78 entries now (70 hardware); under 500 entries and bundle them; revisit at ~5 MB. |
 | 4 | Primary language: Spanish, Valencian, or both? | Resolved | Spanish body with Valencian/English aliases where useful. |
 | 5 | Is all knowledge visible to every authenticated SAI user, or are some entries restricted? | Resolved | All visible to authenticated users; no per-entry ACL in v1. |
 | 6 | Who authors and reviews entries, and how often? | Open | SAI technicians via Git PR; `owner` + `review_by` per entry. |
@@ -778,7 +781,7 @@ Status: implemented in the working tree.
 
 1. `apps/mcp` scaffold with Wrangler config, tsconfig, and package scripts.
 2. Knowledge schema, build script, validation, and generated bundle.
-3. 77 entries: 70 hardware entries for the public equipment catalog, three switches, LliureX, and three projects.
+3. 78 entries: 70 hardware entries for the public equipment catalog, three switches, LliureX, and four projects.
 4. All four tools: `search`, `fetch`, `list_knowledge`, `resolve_term`.
 5. `X-API-Key` test auth with `Authorization: Basic` fallback, `/healthz`, and
    `createMcpHandler`.

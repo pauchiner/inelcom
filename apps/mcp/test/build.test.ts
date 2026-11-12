@@ -2,13 +2,13 @@ import {describe, expect, test} from 'bun:test';
 import {built} from './support';
 
 describe('buildKnowledge (datos semilla)', () => {
-	test('publica las 77 entradas', () => {
-		expect(built.bundle.entries).toHaveLength(77);
+	test('publica las 78 entradas', () => {
+		expect(built.bundle.entries).toHaveLength(78);
 	});
 
 	test('cuenta los tipos', () => {
 		expect(built.manifest.types).toEqual({
-			project: 3,
+			project: 4,
 			software: 1,
 			hardware: 70,
 			network: 3

@@ -71,11 +71,11 @@ describe('listKnowledge', () => {
 	test('lista todas las entradas y cuenta los tipos', () => {
 		const result = listKnowledge(repository, {limit: 100});
 
-		expect(result.total).toBe(77);
+		expect(result.total).toBe(78);
 		expect(result.facets.types.hardware).toBe(70);
-		expect(result.facets.types.project).toBe(3);
+		expect(result.facets.types.project).toBe(4);
 		expect(result.facets.types.network).toBe(3);
-		expect(result.entries).toHaveLength(77);
+		expect(result.entries).toHaveLength(78);
 	});
 
 	test('pagina con limit y offset', () => {
@@ -90,7 +90,7 @@ describe('listKnowledge', () => {
 	test('filtra por tipo', () => {
 		const result = listKnowledge(repository, {type: 'project'});
 
-		expect(result.total).toBe(3);
+		expect(result.total).toBe(4);
 		expect(result.entries.every(entry => entry.type === 'project')).toBe(true);
 	});
 
