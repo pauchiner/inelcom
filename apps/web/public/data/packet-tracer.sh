@@ -10,27 +10,19 @@ umask 022
 
 readonly VERSION="9.0.0"
 readonly APP_NAME="Cisco Packet Tracer"
-readonly DOWNLOAD_URL="https://github.com/pauchiner/inelcom/releases/download/${VERSION}/CiscoPacketTracer.deb"
+readonly DOWNLOAD_URL="https://github.com/pauchiner/inelcom/releases/download/${VERSION}/CiscoPacketTracer_${VERSION}_amd64.deb"
 readonly ICON_URL="https://raw.githubusercontent.com/pauchiner/inelcom/refs/heads/main/sources/pkt.png"
 
 readonly DOWNLOAD_DIR="${HOME}/packettracer-install"
-readonly DEB_FILE="${DOWNLOAD_DIR}/CiscoPacketTracer.deb"
-readonly PATCHED_DEB_FILE="${DOWNLOAD_DIR}/CiscoPacketTracer-patched.deb"
+readonly DEB_FILE="${DOWNLOAD_DIR}/CiscoPacketTracer_${VERSION}_amd64.deb"
 readonly ICON_DIR="/opt/pt/art"
 readonly ICON_FILE="${ICON_DIR}/app.png"
 readonly DESKTOP_FILE="/usr/share/applications/packettracer.desktop"
 readonly PACKETTRACER_APP="/opt/pt/packettracer.AppImage"
 readonly EULA_STATE_DIR=".local/.packettracer"
 
-# Dependencias de ejecución reales del paquete. El .deb original declara
-# dependencias de Ubuntu 22.04 (p. ej. libpcre2-dev, libfuse2) que no se
-# pueden resolver en versiones más recientes. Packet Tracer se distribuye
-# como AppImage con sus librerías incluidas, así que solo se necesita esto.
-readonly PACKAGE_DEPENDS="coreutils, libc-bin, libc6 (>= 2.31), libstdc++6 (>= 9.3.0), bash (>= 4.4), sudo, xdg-utils, gtk-update-icon-cache, libzstd1, libpcre2-8-0, libfuse2 | libfuse2t64"
-
 DESKTOP_TMP=""
 TEMP_DIR=""
-PATCH_DIR=""
 TEMP_ICON=""
 TEMP_DEB=""
 LOG_FILE="$(mktemp "${TMPDIR:-/tmp}/packettracer-install.XXXXXX.log")"
@@ -119,7 +111,6 @@ cleanup() {
     [[ -z "${TEMP_ICON:-}" ]] || rm -f -- "$TEMP_ICON"
     [[ -z "${TEMP_DEB:-}" ]] || rm -f -- "$TEMP_DEB"
     [[ -z "${TEMP_DIR:-}" ]] || rm -rf -- "$TEMP_DIR"
-    [[ -z "${PATCH_DIR:-}" ]] || rm -rf -- "$PATCH_DIR"
     if (( exit_code == 0 )); then
         rm -f -- "$LOG_FILE"
     elif [[ -s "$LOG_FILE" ]]; then
@@ -151,7 +142,7 @@ trap cleanup EXIT
 # ==================================================
 
 check_requirements() {
-    log_step "1/8 - Comprobando requisitos"
+    log_step "1/7 - Comprobando requisitos"
 
     [[ "$EUID" -ne 0 ]] ||
         die "Ejecuta el script con tu usuario habitual, no como root."
@@ -272,7 +263,7 @@ validate_deb() {
 }
 
 download_package() {
-    log_step "2/8 - Descargando Packet Tracer ${VERSION}"
+    log_step "2/7 - Descargando Packet Tracer ${VERSION}"
 
     TEMP_DEB="${DEB_FILE}.part"
 
@@ -304,51 +295,16 @@ download_package() {
 }
 
 # ==================================================
-# Ajuste de dependencias del paquete
-# ==================================================
-
-patch_package_dependencies() {
-    log_step "3/8 - Ajustando las dependencias del paquete"
-
-    PATCH_DIR="$(mktemp -d "${DOWNLOAD_DIR}/patch.XXXXXX")"
-    local control_file="${PATCH_DIR}/DEBIAN/control"
-
-    log_task "Extrayendo el paquete" dpkg-deb --raw-extract "$DEB_FILE" "$PATCH_DIR" ||
-        die "No se ha podido extraer el paquete DEB."
-
-    [[ -f "$control_file" ]] ||
-        die "El paquete no contiene el fichero DEBIAN/control."
-
-    awk -v depends="$PACKAGE_DEPENDS" '
-        /^Depends[[:space:]]*:/ { print "Depends: " depends; replaced = 1; next }
-        { print }
-        END { if (!replaced) print "Depends: " depends }
-    ' "$control_file" > "${control_file}.new" ||
-        die "No se ha podido reescribir el fichero de control."
-    mv -- "${control_file}.new" "$control_file"
-
-    rm -f -- "$PATCHED_DEB_FILE"
-    log_task "Reconstruyendo el paquete" \
-        dpkg-deb --root-owner-group -Znone --build "$PATCH_DIR" "$PATCHED_DEB_FILE" ||
-        die "No se ha podido reconstruir el paquete DEB."
-
-    rm -rf -- "$PATCH_DIR"
-    PATCH_DIR=""
-
-    log_info "Dependencias: $(dpkg-deb -f "$PATCHED_DEB_FILE" Depends)"
-    log_success "Paquete con dependencias ajustadas."
-}
-
-# ==================================================
 # Instalación
 # ==================================================
 
 install_package() {
-    log_step "4/8 - Instalando Packet Tracer"
+    log_step "3/7 - Instalando Packet Tracer"
 
-    # APT resuelve las dependencias con los repositorios del propio sistema.
+    # El paquete ya trae las dependencias ajustadas; APT las resuelve con los
+    # repositorios del propio sistema.
     log_task "Instalando el paquete DEB" \
-        sudo apt-get install -y -qq -o APT::Sandbox::User=root "$PATCHED_DEB_FILE" ||
+        sudo apt-get install -y -qq -o APT::Sandbox::User=root "$DEB_FILE" ||
         die "La instalación del paquete ha fallado."
 
     log_task "Configurando los paquetes instalados" sudo dpkg --configure -a ||
@@ -367,7 +323,7 @@ install_package() {
 # ==================================================
 
 provision_eula_state() {
-    log_step "5/8 - Preparando la EULA para todos los usuarios"
+    log_step "4/7 - Preparando la EULA para todos los usuarios"
 
     local uid_min username uid gid home user_state_dir configured=0
 
@@ -423,7 +379,7 @@ EULA
 # ==================================================
 
 install_icon() {
-    log_step "6/8 - Instalando el icono"
+    log_step "5/7 - Instalando el icono"
 
     TEMP_ICON="$(mktemp "${TMPDIR:-/tmp}/packettracer-icon.XXXXXX")"
 
@@ -453,7 +409,7 @@ install_icon() {
 # ==================================================
 
 create_shortcut() {
-    log_step "7/8 - Creando acceso directo"
+    log_step "6/7 - Creando acceso directo"
 
     local executable="/usr/local/bin/packettracer"
 
@@ -497,7 +453,7 @@ EOF
 # ==================================================
 
 show_summary() {
-    log_step "8/8 - Verificación final"
+    log_step "7/7 - Verificación final"
 
     [[ -x "$PACKETTRACER_APP" ]] ||
         die "No se encuentra el ejecutable instalado: ${PACKETTRACER_APP}"
@@ -542,7 +498,6 @@ main() {
     check_requirements
     prepare_system
     download_package
-    patch_package_dependencies
     install_package
     provision_eula_state
     install_icon
