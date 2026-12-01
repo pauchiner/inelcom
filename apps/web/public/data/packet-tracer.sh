@@ -15,18 +15,22 @@ readonly ICON_URL="https://raw.githubusercontent.com/pauchiner/inelcom/refs/head
 
 readonly DOWNLOAD_DIR="${HOME}/packettracer-install"
 readonly DEB_FILE="${DOWNLOAD_DIR}/CiscoPacketTracer.deb"
+readonly PATCHED_DEB_FILE="${DOWNLOAD_DIR}/CiscoPacketTracer-patched.deb"
 readonly ICON_DIR="/opt/pt/art"
 readonly ICON_FILE="${ICON_DIR}/app.png"
 readonly DESKTOP_FILE="/usr/share/applications/packettracer.desktop"
 readonly PACKETTRACER_APP="/opt/pt/packettracer.AppImage"
 readonly EULA_STATE_DIR=".local/.packettracer"
 
-readonly JAMMY_FILE="/etc/apt/sources.list.d/packettracer-jammy-temp.list"
-readonly JAMMY_TMP="/tmp/packettracer-jammy-$$.list"
+# Dependencias de ejecución reales del paquete. El .deb original declara
+# dependencias de Ubuntu 22.04 (p. ej. libpcre2-dev, libfuse2) que no se
+# pueden resolver en versiones más recientes. Packet Tracer se distribuye
+# como AppImage con sus librerías incluidas, así que solo se necesita esto.
+readonly PACKAGE_DEPENDS="coreutils, libc-bin, libc6 (>= 2.31), libstdc++6 (>= 9.3.0), bash (>= 4.4), sudo, xdg-utils, gtk-update-icon-cache, libzstd1, libpcre2-8-0, libfuse2 | libfuse2t64"
 
-JAMMY_ENABLED=0
 DESKTOP_TMP=""
 TEMP_DIR=""
+PATCH_DIR=""
 TEMP_ICON=""
 TEMP_DEB=""
 LOG_FILE="$(mktemp "${TMPDIR:-/tmp}/packettracer-install.XXXXXX.log")"
@@ -115,20 +119,7 @@ cleanup() {
     [[ -z "${TEMP_ICON:-}" ]] || rm -f -- "$TEMP_ICON"
     [[ -z "${TEMP_DEB:-}" ]] || rm -f -- "$TEMP_DEB"
     [[ -z "${TEMP_DIR:-}" ]] || rm -rf -- "$TEMP_DIR"
-    rm -f -- "$JAMMY_TMP"
-
-    if (( JAMMY_ENABLED )); then
-        if sudo rm -f -- "$JAMMY_FILE" >>"$LOG_FILE" 2>&1; then
-            JAMMY_ENABLED=0
-
-            if ! sudo apt-get update -qq >>"$LOG_FILE" 2>&1; then
-                (( exit_code == 0 )) && exit_code=1
-            fi
-        else
-            (( exit_code == 0 )) && exit_code=1
-        fi
-    fi
-
+    [[ -z "${PATCH_DIR:-}" ]] || rm -rf -- "$PATCH_DIR"
     if (( exit_code == 0 )); then
         rm -f -- "$LOG_FILE"
     elif [[ -s "$LOG_FILE" ]]; then
@@ -258,38 +249,6 @@ prepare_system() {
 }
 
 # ==================================================
-# Activar repositorios de Ubuntu temporalmente
-# ==================================================
-
-enable_jammy_repositories() {
-    log_step "2/8 - Activando temporalmente los repositorios Ubuntu Jammy"
-
-    if sudo test -e "$JAMMY_FILE"; then
-        log_warning "Los repositorios Ubuntu Jammy ya están activados. Se omite este paso."
-        return 0
-    fi
-
-    cat > "$JAMMY_TMP" <<'EOF'
-deb https://archive.ubuntu.com/ubuntu jammy main restricted universe multiverse
-deb https://archive.ubuntu.com/ubuntu jammy-updates main restricted universe multiverse
-deb https://security.ubuntu.com/ubuntu jammy-security main restricted universe multiverse
-EOF
-
-    if ! sudo install -o root -g root -m 644 "$JAMMY_TMP" "$JAMMY_FILE" >>"$LOG_FILE" 2>&1; then
-        rm -f -- "$JAMMY_TMP"
-        die "No se han podido activar los repositorios temporales."
-    fi
-
-    rm -f -- "$JAMMY_TMP"
-    JAMMY_ENABLED=1
-
-    log_task "Actualizando los índices de APT" sudo apt-get update -qq ||
-        die "Ha fallado apt-get update. Se retirarán los repositorios temporales."
-
-    log_success "Repositorios Ubuntu Jammy activados."
-}
-
-# ==================================================
 # Descarga y validación del instalador
 # ==================================================
 
@@ -306,20 +265,20 @@ validate_deb() {
     package_name="$(dpkg-deb -f "$deb_path" Package)"
     package_version="$(dpkg-deb -f "$deb_path" Version)"
 
-    [[ "$package_name" == "packettracer" ]] ||
+    [[ "${package_name,,}" == "packettracer" ]] ||
         die "El paquete descargado tiene un nombre inesperado: ${package_name}"
 
     log_info "Paquete validado: ${package_name}, versión ${package_version}"
 }
 
 download_package() {
-    log_step "3/8 - Descargando Packet Tracer ${VERSION}"
+    log_step "2/8 - Descargando Packet Tracer ${VERSION}"
 
     TEMP_DEB="${DEB_FILE}.part"
 
     if [[ -s "$DEB_FILE" ]] &&
         dpkg-deb --info "$DEB_FILE" >/dev/null 2>&1 &&
-        [[ "$(dpkg-deb -f "$DEB_FILE" Package 2>/dev/null || true)" == "packettracer" ]]; then
+        [[ "$(dpkg-deb -f "$DEB_FILE" Package 2>/dev/null | tr '[:upper:]' '[:lower:]' || true)" == "packettracer" ]]; then
         log_info "Se reutilizará el paquete DEB existente: ${DEB_FILE}"
         log_info "Versión del paquete: $(dpkg-deb -f "$DEB_FILE" Version)"
     else
@@ -345,29 +304,52 @@ download_package() {
 }
 
 # ==================================================
+# Ajuste de dependencias del paquete
+# ==================================================
+
+patch_package_dependencies() {
+    log_step "3/8 - Ajustando las dependencias del paquete"
+
+    PATCH_DIR="$(mktemp -d "${DOWNLOAD_DIR}/patch.XXXXXX")"
+    local control_file="${PATCH_DIR}/DEBIAN/control"
+
+    log_task "Extrayendo el paquete" dpkg-deb --raw-extract "$DEB_FILE" "$PATCH_DIR" ||
+        die "No se ha podido extraer el paquete DEB."
+
+    [[ -f "$control_file" ]] ||
+        die "El paquete no contiene el fichero DEBIAN/control."
+
+    awk -v depends="$PACKAGE_DEPENDS" '
+        /^Depends[[:space:]]*:/ { print "Depends: " depends; replaced = 1; next }
+        { print }
+        END { if (!replaced) print "Depends: " depends }
+    ' "$control_file" > "${control_file}.new" ||
+        die "No se ha podido reescribir el fichero de control."
+    mv -- "${control_file}.new" "$control_file"
+
+    rm -f -- "$PATCHED_DEB_FILE"
+    log_task "Reconstruyendo el paquete" \
+        dpkg-deb --root-owner-group -Znone --build "$PATCH_DIR" "$PATCHED_DEB_FILE" ||
+        die "No se ha podido reconstruir el paquete DEB."
+
+    rm -rf -- "$PATCH_DIR"
+    PATCH_DIR=""
+
+    log_info "Dependencias: $(dpkg-deb -f "$PATCHED_DEB_FILE" Depends)"
+    log_success "Paquete con dependencias ajustadas."
+}
+
+# ==================================================
 # Instalación
 # ==================================================
 
 install_package() {
     log_step "4/8 - Instalando Packet Tracer"
 
-    # Fix temporal de dependencias
-    log_task "Instalando dependencias adicionales" sudo apt install libpcre2-dev ||
-        die "No se han podido instalar las dependencias adicionales"
-
-
-    if ! log_task "Instalando el paquete DEB" sudo dpkg -i "$DEB_FILE"; then
-        log_warning "dpkg ha detectado un error. Intentando resolver dependencias..."
-
-        log_task "Resolviendo dependencias" sudo apt-get --fix-broken install -y -qq ||
-            die "No se han podido resolver las dependencias."
-
-        log_task "Resolviendo dependencias" sudo apt install -f -qq ||
-            die "No se han podido resolver las dependencias."
-
-        log_task "Reintentando la instalación de Packet Tracer" sudo dpkg -i "$DEB_FILE" ||
-            die "La instalación del paquete ha fallado."
-    fi
+    # APT resuelve las dependencias con los repositorios del propio sistema.
+    log_task "Instalando el paquete DEB" \
+        sudo apt-get install -y -qq -o APT::Sandbox::User=root "$PATCHED_DEB_FILE" ||
+        die "La instalación del paquete ha fallado."
 
     log_task "Configurando los paquetes instalados" sudo dpkg --configure -a ||
         die "No se han podido configurar los paquetes después de la instalación."
@@ -559,8 +541,8 @@ main() {
 
     check_requirements
     prepare_system
-    enable_jammy_repositories
     download_package
+    patch_package_dependencies
     install_package
     provision_eula_state
     install_icon
