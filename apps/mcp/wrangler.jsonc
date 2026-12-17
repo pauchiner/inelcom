@@ -3,7 +3,17 @@
 	"name": "sai-knowledge-mcp",
 	"main": "src/worker.ts",
 	"compatibility_date": "2026-11-10",
-	"workers_dev": true,
+	"workers_dev": false,
+	"routes": [
+		{
+			"pattern": "mcp.sai.pauchiner.dev",
+			"custom_domain": true
+		}
+	],
+	"vars": {
+		"AUTH_ISSUER": "https://sai.pauchiner.dev/api/auth",
+		"MCP_RESOURCE": "https://mcp.sai.pauchiner.dev/mcp"
+	},
 	"upload_source_maps": true,
 	"rules": [
 		{

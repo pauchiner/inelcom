@@ -1,6 +1,6 @@
 {
 	"extends": "@inelcom/tsconfig/base.tsconfig.json",
-	"include": ["src/**/*.ts"],
+	"include": ["src/**/*.ts", "src/**/*.d.ts"],
 	"compilerOptions": {
 		"lib": ["ES2022"],
 		"types": ["@cloudflare/workers-types"]

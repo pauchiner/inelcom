@@ -98,7 +98,7 @@ export function searchKnowledge(
 	input: SearchKnowledgeInput
 ): KnowledgeSearchResult[] {
 	const query = input.query.trim();
-	if (query.length === 0) {
+	if (query.length === 0 || query.length > 500) {
 		return [];
 	}
 

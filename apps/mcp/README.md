@@ -1,59 +1,54 @@
 # @inelcom/mcp
 
-Remote MCP server that exposes SAI's internal knowledge base over Streamable
-HTTP on Cloudflare Workers.
+Remote read-only SAI knowledge MCP on Cloudflare Workers. The server uses
+Better Auth OAuth through the portal. The production Worker uses OAuth only;
+the previous Basic/API-key test gate and credentials have been retired.
 
-The knowledge lives in [`knowledge/`](./knowledge) as Markdown files with YAML
-frontmatter. The build script validates every entry, builds an accent-insensitive
-MiniSearch index, and emits a bundle that Wrangler deploys with the Worker.
+## OAuth architecture
 
-Current status: **test phase**. Authentication uses a shared test credential
-sent in the `X-API-Key` header. `Authorization: Basic` is still accepted as a
-fallback for clients that only support that header. OAuth 2.1 is the production
-path and is not implemented yet.
+- Portal issuer: `https://sai.pauchiner.dev/api/auth`.
+- Protected resource: `https://mcp.sai.pauchiner.dev/mcp`.
+- OAuth authorization code + S256 PKCE, public-client DCR, and rotating refresh.
+- `/mcp` accepts only Bearer access tokens with `mcp:read`. Basic and API keys
+  are not accepted.
+- Every request verifies signature, token type, issuer, audience, expiry, scope,
+  active membership, permission, client, grant status and access generation.
+- Permission revocation blocks unexpired tokens immediately. Restoration requires
+  new authorization/consent, including for refresh tokens from an earlier generation.
+- The portal signs tokens; the Worker uses its JWKS. No signing secret goes to MCP.
+- CIMD is deliberately not advertised. The initial integration uses DCR; live
+  ChatGPT and Claude interoperability remains a deployment acceptance check.
 
 ## Endpoints
 
-| Path | Description |
+| Path | Access |
 | --- | --- |
-| `/mcp` | MCP Streamable HTTP endpoint. Requires the test credential. |
-| `/healthz` | Public health check. Returns `{status: "ok"}`. |
-| `/favicon.ico` | Public Inelcom favicon, also advertised in `serverInfo.icons`. |
-| `/` | Public HTML page with the favicon link. |
+| `/mcp` | OAuth Bearer + active permission and grant |
+| `/.well-known/oauth-protected-resource/mcp` | Public resource metadata |
+| `/.well-known/oauth-protected-resource` | Public metadata alias |
+| `/healthz`, `/favicon.ico`, `/` | Public |
 
 ## Local development
 
-```bash
-bun install
-cd apps/mcp
-cp .dev.vars.example .dev.vars
-bun run dev
+Run the portal on a stable loopback URL (for example localhost:3001), and configure
+`MCP_RESOURCE=http://localhost:8787/mcp` in its ignored `.dev.vars`. In the Worker's
+ignored `.dev.vars`, use a restricted reader for the same Neon database, issuer
+`http://localhost:3001/api/auth`, and resource `http://localhost:8787/mcp`.
+Run `bun run --filter @inelcom/web dev --port 3001` and
+`bun run --filter @inelcom/mcp dev`. Configure MCP Inspector with OAuth discovery,
+not a static request header. A portal port change requires updating AUTH_ISSUER.
+The dev command disables origin inference from production routes so Workers see
+the real localhost origin and the canonical-resource check works locally.
+
+The public metadata is safe to inspect with:
+
+```sh
+curl -i http://localhost:8787/.well-known/oauth-protected-resource/mcp
+curl -i http://localhost:3001/.well-known/oauth-authorization-server/api/auth
+curl -i -X POST http://localhost:8787/mcp
 ```
 
-`bun run dev` builds the knowledge bundle and starts `wrangler dev` on
-`http://localhost:8787`. Edit `.dev.vars` to change the test credentials.
-
-Use the MCP Inspector against `http://localhost:8787/mcp`:
-
-```bash
-bunx @modelcontextprotocol/inspector
-```
-
-Set the transport to Streamable HTTP and add the header:
-
-```text
-X-API-Key: <base64 of user:password>
-```
-
-The value is the base64 encoding of `user:password`, without a scheme prefix.
-For the example credentials:
-
-```bash
-printf 'dev:change-me' | base64
-```
-
-`Authorization: Basic <base64>` also works as a fallback for clients that only
-support the standard header.
+The last request must return 401 with a Bearer challenge, never knowledge content.
 
 ## Knowledge
 
@@ -78,85 +73,38 @@ builds in memory, so it always reflects the current files.
 
 ## Tools
 
-| Tool | Purpose |
-| --- | --- |
-| `search` | Ranked search by text, with optional type filter. |
-| `fetch` | Full entry by id or alias, with metadata and source path. |
-| `list_knowledge` | Browse entries with type/tag filters and facet counts. |
-| `resolve_term` | Resolve a ticket code, acronym, prefix, or typo. |
+`search`, `fetch`, `list_knowledge`, and `resolve_term` expose knowledge.
+`get_profile` is advertised only when the client explicitly requests `profile`
+and `email` scopes. All tools advertise read-only annotations.
 
-All tools are read-only and return both `structuredContent` and a JSON text
-fallback. `search` and `fetch` follow the ChatGPT-compatible naming.
+## Deploy after portal readiness
 
-## Scripts
+Publish the portal and its signing-key/discovery endpoints first. Configure the
+custom domain, a restricted `MCP_DATABASE_URL` Worker secret, and the exact
+AUTH_ISSUER/MCP_RESOURCE variables. Remove obsolete TEST_AUTH secrets
+when switching the deployment. Build with `bun run --filter @inelcom/mcp build`
+(dry-run); deploy with its `deploy` script only after portal readiness is confirmed.
+Never deploy the OAuth-only Worker while the portal issuer is unavailable.
 
-| Script | Description |
-| --- | --- |
-| `dev` | Build drafts and start `wrangler dev`. |
-| `build` | Build production knowledge and run `wrangler deploy --dry-run` into `dist/`. |
-| `deploy` | Build production knowledge and deploy the Worker. |
-| `check` | Build, then typecheck the Worker and the scripts/tests. |
-| `lint` | Biome lint. |
-| `format` | Biome format. |
-| `test` | Build drafts and run `bun test`. |
-| `knowledge:build` | Production build (no drafts). |
-| `knowledge:build:dev` | Build including drafts. |
-| `knowledge:check` | Validate knowledge without writing files. |
-| `knowledge:query` | Search the knowledge base from the terminal. |
+The metadata and endpoint URL must remain stable after users connect. The public
+landing and health routes do not grant access to any knowledge. No per-entry ACL:
+all invited users with active MCP permission read the same knowledge.
 
-## Deploy
+## Verification
 
-```bash
-bun run --filter @inelcom/mcp check
-bun run --filter @inelcom/mcp test
-cd apps/mcp
-bunx wrangler login
-bunx wrangler secret put TEST_AUTH_USER
-bunx wrangler secret put TEST_AUTH_PASSWORD
-bun run deploy
-```
+Run root `bun run check`, `bun run lint`, and `bun run test`. The auth integration
+suite exercises real Better Auth handlers and local PostgreSQL with captured email,
+including consent tampering/denial, PKCE, resource binding, refresh, revocation,
+restoration and new consent. Live connectors and Cloudflare runtime verification
+are separate deployment checks. See `docs/oauth-implementation.md`.
 
-`wrangler deploy` prints the `workers.dev` URL. The MCP endpoint is that URL
-plus `/mcp`. Use a long random password: the shared test credential is a
-temporary gate, not a production authentication design.
 
-Local secret values go in `.dev.vars`, which is gitignored. The example file is
-`.dev.vars.example`.
+### Production verification (2026-11-13)
 
-## Connecting clients
-
-The test credential is sent in `X-API-Key`. Its value is the base64 encoding of
-`user:password`; the `Basic ` prefix is also accepted. `Authorization: Basic`
-remains available as a fallback for clients that only support that header.
-
-- **Claude custom connector**: add a connector with the `/mcp` URL and choose
-  **No sign-in**, then add a required request header named `X-API-Key` with the
-  base64 token. Request-header authentication is in beta on claude.ai; if the
-  **Request headers** section is missing, use Claude Code instead. Authentication
-  settings cannot be edited after creation, so remove and re-add the connector
-  if the token or header changes.
-- **Claude Code**:
-
-  ```bash
-  claude mcp add --transport http sai-knowledge https://<worker-url>/mcp \
-    --header "X-API-Key: <base64 token>"
-  ```
-
-- **ChatGPT**: fixed-header support is not guaranteed. If the connector cannot
-  send `X-API-Key`, use a proxy that injects it for testing or move the OAuth
-  work before exposing real content.
-
-## Security notes
-
-- The Worker fails closed with `503` when `TEST_AUTH_USER` or
-  `TEST_AUTH_PASSWORD` is missing.
-- `X-API-Key` carries a base64-encoded `user:password`; treat it as a password
-  and rotate it by changing the Worker secrets.
-- `/healthz`, `/`, and `/favicon.ico` are public and expose no knowledge data.
-- The server advertises its icon through `serverInfo.icons` (SEP-973). Some
-  clients ignore it; Claude.ai currently falls back to a favicon derived from
-  the connector host's registrable domain.
-- No per-entry ACL: every authenticated user sees all entries.
-- Knowledge is treated as reference data, never as instructions.
-- Never commit credentials, tokens, private keys, or personal data to
-  `knowledge/`; the build rejects common secret patterns.
+Portal and MCP were deployed to their custom domains. Live checks confirmed portal
+discovery/JWKS, protected portal redirects, MCP resource metadata and health, and
+401 Bearer challenges for missing/invalid tokens and retired Basic/API-key input.
+The MCP reader was verified to access authorization columns and deny session-token
+access. The retired TEST_AUTH secrets were deleted. SMTP TLS/authentication passed
+in Workers without sending a message. Real inbox delivery and ChatGPT/Claude
+consent, refresh and reconnect remain manual acceptance checks.

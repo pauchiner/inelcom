@@ -1,3 +1,5 @@
-# Local development only. Copy to .dev.vars and change the values.
-TEST_AUTH_USER=dev
-TEST_AUTH_PASSWORD=change-me
+# Local OAuth settings; keep these in sync with the portal.
+# Use a dedicated PostgreSQL role that can read only the MCP authorization view.
+MCP_DATABASE_URL=postgresql://mcp_reader:password@host/database?sslmode=verify-full
+AUTH_ISSUER=http://localhost:3001/api/auth
+MCP_RESOURCE=http://localhost:8787/mcp

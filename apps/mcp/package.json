@@ -1,34 +1,36 @@
 {
-	"name": "@inelcom/mcp",
-	"version": "0.1.0",
-	"private": true,
-	"type": "module",
-	"scripts": {
-		"dev": "bun run knowledge:build:dev && wrangler dev -c wrangler.jsonc",
-		"build": "bun run knowledge:build && wrangler deploy --dry-run --outdir dist -c wrangler.jsonc",
-		"deploy": "bun run knowledge:build && wrangler deploy -c wrangler.jsonc",
-		"check": "bun run knowledge:build && tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.tools.json",
-		"lint": "biome lint",
-		"format": "biome format --write",
-		"test": "bun run knowledge:build:dev && bun test",
-		"knowledge:build": "bun scripts/build-knowledge.ts",
-		"knowledge:build:dev": "bun scripts/build-knowledge.ts --include-drafts",
-		"knowledge:check": "bun scripts/build-knowledge.ts --check",
-		"knowledge:query": "bun scripts/query-knowledge.ts"
-	},
-	"dependencies": {
-		"@modelcontextprotocol/server": "2.4.0",
-		"agents": "0.33.0",
-		"minisearch": "7.2.0",
-		"zod": "4.6.7"
-	},
-	"devDependencies": {
-		"@cloudflare/workers-types": "5.20261110.1",
-		"@inelcom/tsconfig": "workspace:*",
-		"@types/bun": "1.2.20",
-		"@types/node": "^22",
-		"gray-matter": "4.0.3",
-		"typescript": "^6.0.2",
-		"wrangler": "4.160.0"
-	}
+  "name": "@inelcom/mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun run knowledge:build:dev && wrangler dev -c wrangler.jsonc --infer-origin-from-routes=false",
+    "build": "bun run knowledge:build && wrangler deploy --dry-run --outdir dist -c wrangler.jsonc",
+    "deploy": "bun run knowledge:build && wrangler deploy -c wrangler.jsonc",
+    "check": "bun run knowledge:build && tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.tools.json",
+    "lint": "biome lint",
+    "format": "biome format --write",
+    "test": "bun run knowledge:build:dev && bun test",
+    "knowledge:build": "bun scripts/build-knowledge.ts",
+    "knowledge:build:dev": "bun scripts/build-knowledge.ts --include-drafts",
+    "knowledge:check": "bun scripts/build-knowledge.ts --check",
+    "knowledge:query": "bun scripts/query-knowledge.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.4.0",
+    "agents": "0.33.0",
+    "minisearch": "7.2.0",
+    "zod": "4.6.7",
+    "@inelcom/auth": "workspace:*",
+    "@inelcom/db": "workspace:*"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261110.1",
+    "@inelcom/tsconfig": "workspace:*",
+    "@types/bun": "1.2.20",
+    "@types/node": "^22",
+    "gray-matter": "4.0.3",
+    "typescript": "^6.0.2",
+    "wrangler": "4.160.0"
+  }
 }

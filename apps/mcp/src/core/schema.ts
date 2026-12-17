@@ -22,7 +22,7 @@ export const HARDWARE_FORM_FACTORS = [
 	'other'
 ] as const;
 
-export const VISIBILITIES = ['internal', 'restricted'] as const;
+export const VISIBILITIES = ['internal'] as const;
 
 const isoDateSchema = z.preprocess(
 	value => {

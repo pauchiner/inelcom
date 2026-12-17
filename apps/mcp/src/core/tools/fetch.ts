@@ -14,6 +14,12 @@ export function fetchKnowledge(
 	repository: KnowledgeRepository,
 	input: FetchKnowledgeInput
 ): FetchKnowledgeResult {
+	if (input.id.trim().length > 120) {
+		return {
+			ok: false,
+			message: 'El identificador de la entrada es demasiado largo.'
+		};
+	}
 	const entry = repository.get(input.id);
 	if (entry) {
 		return {ok: true, entry};

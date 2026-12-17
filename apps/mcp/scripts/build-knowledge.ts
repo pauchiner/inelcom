@@ -108,9 +108,16 @@ export async function buildKnowledge(
 		throw new KnowledgeBuildError(issues);
 	}
 
+	const included = options.includeDrafts
+		? parsedFiles
+		: parsedFiles.filter(parsed => parsed.frontmatter.status !== 'draft');
+	const includedIds = new Set(included.map(parsed => parsed.frontmatter.id));
 	const relatedBy = new Map<string, string[]>();
-	for (const parsed of parsedFiles) {
+	for (const parsed of included) {
 		for (const relatedId of parsed.frontmatter.related) {
+			if (!includedIds.has(relatedId)) {
+				continue;
+			}
 			const ids = relatedBy.get(relatedId) ?? [];
 			if (!ids.includes(parsed.frontmatter.id)) {
 				ids.push(parsed.frontmatter.id);
@@ -119,10 +126,6 @@ export async function buildKnowledge(
 		}
 	}
 
-	const included = options.includeDrafts
-		? parsedFiles
-		: parsedFiles.filter(parsed => parsed.frontmatter.status !== 'draft');
-
 	if (!options.includeDrafts) {
 		validatePublishedDependencies(included, parsedFiles, issues);
 		if (issues.length > 0) {
@@ -130,8 +133,11 @@ export async function buildKnowledge(
 		}
 	}
 
+	const publishedEntriesById = new Map(
+		included.map(parsed => [parsed.frontmatter.id, parsed])
+	);
 	const entries = included.map(parsed => {
-		const rewrittenBody = rewriteWikiLinks(parsed.body, entriesById);
+		const rewrittenBody = rewriteWikiLinks(parsed.body, publishedEntriesById);
 		const entry: KnowledgeEntry = {
 			id: parsed.frontmatter.id,
 			title: parsed.frontmatter.title,
@@ -278,7 +284,7 @@ async function parseKnowledgeFile(
 	}
 
 	for (const pattern of SECRET_PATTERNS) {
-		if (pattern.test(body)) {
+		if (pattern.test(raw)) {
 			issues.push(
 				`${source}: parece contener un secreto (${pattern.source}); no guardes credenciales en knowledge/`
 			);
@@ -459,7 +465,9 @@ function rewriteWikiLinks(
 		const title = label ?? entry?.frontmatter.title ?? target;
 		const start = match.index;
 		result += body.slice(lastIndex, start);
-		result += `[${escapeMarkdownLabel(title)}](knowledge://entry/${target})`;
+		result += entry
+			? `[${escapeMarkdownLabel(title)}](knowledge://entry/${target})`
+			: escapeMarkdownLabel(title);
 		lastIndex = start + match[0].length;
 		match = WIKI_LINK_PATTERN.exec(body);
 	}

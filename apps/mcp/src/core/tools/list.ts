@@ -34,6 +34,9 @@ export function listKnowledge(
 	repository: KnowledgeRepository,
 	input: ListKnowledgeInput
 ): KnowledgeListResult {
+	if (input.tag && input.tag.trim().length > 80) {
+		return {entries: [], total: 0, facets: {types: {}, tags: {}}};
+	}
 	const all = repository.list({
 		type: input.type,
 		tag: input.tag,
@@ -45,7 +48,7 @@ export function listKnowledge(
 	const typeCounts: Record<string, number> = {};
 	const tagCounts: Record<string, number> = {};
 
-	for (const entry of repository.entries) {
+	for (const entry of all) {
 		typeCounts[entry.type] = (typeCounts[entry.type] ?? 0) + 1;
 		for (const tag of entry.tags) {
 			tagCounts[tag] = (tagCounts[tag] ?? 0) + 1;

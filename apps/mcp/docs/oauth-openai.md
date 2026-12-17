@@ -1,9 +1,11 @@
 # OAuth 2.1 for `apps/mcp`: OpenAI/ChatGPT compatibility research
 
 - **Date:** 2026-11-12
-- **Status:** research / proposal
+- **Status:** historical research; architecture superseded by [the implementation plan](oauth-implementation.md)
 - **Scope:** `apps/mcp` (`sai-knowledge-mcp`), Cloudflare Worker, remote MCP over Streamable HTTP
 - **Goal:** make the SAI Knowledge MCP server connectable from ChatGPT/Codex (and other modern MCP clients) with per-user OAuth 2.1, without weakening the current security posture.
+
+> The interview decisions and Better Auth spike supersede the Cloudflare OAuth Provider and company SSO recommendations below. See [oauth-implementation.md](oauth-implementation.md) for the current plan. The original research is retained for reference.
 
 ## TL;DR
 

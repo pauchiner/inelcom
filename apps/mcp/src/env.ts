@@ -1,4 +1,5 @@
 export type WorkerEnv = {
-	TEST_AUTH_USER?: string;
-	TEST_AUTH_PASSWORD?: string;
+	MCP_DATABASE_URL?: string;
+	AUTH_ISSUER?: string;
+	MCP_RESOURCE?: string;
 };

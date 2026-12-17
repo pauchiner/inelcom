@@ -11,7 +11,7 @@ export function resolveKnowledge(
 	term: string
 ): KnowledgeResolveResult {
 	const query = normalizeTerm(term);
-	if (query.length === 0) {
+	if (query.length === 0 || query.length > 120) {
 		return {candidates: []};
 	}
 

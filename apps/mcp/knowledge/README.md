@@ -71,6 +71,7 @@ Campos opcionales:
 - Añade a `aliases` todos los códigos y errores de escritura habituales.
 - Enlaza entradas con `[[otro-id]]` o con el campo `related`.
 - No guardes contraseñas, tokens, claves privadas ni datos personales.
+- Todas las entradas publicadas son internas; no existe un nivel `restricted`.
 - El cuerpo principal va en español. Añade alias en valenciano o inglés si ayuda.
 - Actualiza `updated` cuando cambie el contenido.
 - Si una entrada deja de ser válida, marca `status: deprecated` y usa
