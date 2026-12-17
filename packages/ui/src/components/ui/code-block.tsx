@@ -58,7 +58,7 @@ function CodeBlockTitle({className, ...props}: React.ComponentProps<'div'>) {
 		<div
 			data-slot="code-block-title"
 			className={cn(
-				"min-w-0 truncate font-sans text-xs font-medium text-foreground group-data-[variant=destructive]/code-block:text-destructive [&_svg]:pointer-events-none [&_svg]:inline-block [&_svg]:align-middle [&_svg:not([class*='size-'])]:size-3.5 *:[svg]:me-1.5",
+			"min-w-0 truncate font-mono text-xs font-medium text-foreground group-data-[variant=destructive]/code-block:text-destructive [&_svg]:pointer-events-none [&_svg]:inline-block [&_svg]:align-middle [&_svg:not([class*='size-'])]:size-3.5 *:[svg]:me-1.5",
 				className
 			)}
 			{...props}
@@ -110,7 +110,7 @@ function CodeBlockCopyButton({
 				data-copied={copied || undefined}
 				variant={variant}
 				size={size}
-				aria-label={copied ? 'Copied' : copying ? 'Copying' : 'Copy'}
+					aria-label={copied ? 'Copiado' : copying ? 'Copiando' : 'Copiar'}
 				aria-busy={copying}
 				className={cn(className)}
 				onClick={event => {
@@ -136,7 +136,7 @@ function CodeBlockCopyButton({
 				)}
 			</Button>
 			<span aria-live="polite" className="sr-only">
-				{copying ? 'Copying' : copied ? 'Copied' : ''}
+				{copying ? 'Copiando' : copied ? 'Copiado' : ''}
 			</span>
 		</>
 	);

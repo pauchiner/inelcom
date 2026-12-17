@@ -52,7 +52,7 @@ export function ByteLab() {
 						aria-label={`Bit ${7 - index}`}
 						aria-pressed={bit}
 						className={cn(
-							'flex h-11 flex-col items-center justify-center gap-0.5 border text-xs font-medium transition-all duration-200 active:translate-y-px',
+							'flex h-11 flex-col items-center justify-center gap-0.5 border text-xs font-medium transition-[background-color,border-color,transform] duration-200 active:translate-y-px focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:outline-none',
 							bit
 								? 'border-foreground bg-foreground text-background'
 								: 'border-border text-muted-foreground hover:-translate-y-0.5 hover:border-foreground/40'
@@ -61,7 +61,7 @@ export function ByteLab() {
 						onClick={() => toggleBit(index)}
 						type="button"
 					>
-						<span className="text-[0.5rem] opacity-60">{7 - index}</span>
+						<span className="text-[0.625rem] text-muted-foreground">{7 - index}</span>
 						{bit ? '1' : '0'}
 					</button>
 				))}
@@ -70,7 +70,7 @@ export function ByteLab() {
 			<div className="grid grid-cols-4 gap-1.5">
 				{outputs.map(output => (
 					<div className="min-w-0 border px-1.5 py-1" key={output.label}>
-						<p className="text-[0.5rem] tracking-wide text-muted-foreground uppercase">
+					<p className="text-xs tracking-wide text-muted-foreground uppercase">
 							{output.label}
 						</p>
 						<p className="pop truncate font-mono text-xs" key={output.value}>

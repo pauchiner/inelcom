@@ -123,14 +123,14 @@ export function HashLab() {
 								<CodeBlockCopyButton aria-label="Copiar hash" value={hash} />
 							</CodeBlockActions>
 						</CodeBlockHeader>
-						<CodeBlockContent className="text-[0.625rem]" wrap>
+						<CodeBlockContent className="break-all text-xs" wrap>
 							{ready ? hash : '—'}
 						</CodeBlockContent>
 					</CodeBlock>
 				</div>
 			</div>
 
-			<p className="text-[0.625rem] text-muted-foreground">
+			<p className="font-sans text-xs text-muted-foreground">
 				{ready
 					? '256 bits · 64 caracteres hexadecimales'
 					: 'Escribe algo para calcular la huella.'}

@@ -83,20 +83,20 @@ export function PortsLab() {
 
 			<ul className="flex max-h-52 flex-col divide-y overflow-y-auto pe-1 [scrollbar-width:thin]">
 				{filtered.length === 0 && (
-					<li className="py-2 text-[0.6875rem] text-muted-foreground">
+						<li className="py-2 text-xs text-muted-foreground">
 						No se encontraron puertos.
 					</li>
 				)}
 				{filtered.map(entry => (
 					<li
-						className="group flex items-center gap-2 py-1.5 text-[0.6875rem] transition-colors hover:bg-muted/60"
+						className="group flex min-h-8 items-center gap-2 py-1.5 text-xs transition-colors hover:bg-muted/60"
 						key={`${entry.port}-${entry.protocol}`}
 					>
 						<span className="w-10 shrink-0 font-medium tabular-nums">
 							{entry.port}
 						</span>
 						<Badge
-							className="w-14 justify-center text-[0.5rem]"
+							className="h-6 w-14 justify-center text-[0.625rem]"
 							variant="outline"
 						>
 							{entry.protocol}
@@ -108,7 +108,7 @@ export function PortsLab() {
 				))}
 			</ul>
 
-			<p aria-live="polite" className="text-[0.625rem] text-muted-foreground">
+			<p aria-live="polite" className="font-sans text-xs text-muted-foreground">
 				{filtered.length} de {PORTS.length} puertos
 				{filtered.length === 0 ? ' · prueba con otro término' : ''}
 			</p>

@@ -6,7 +6,7 @@ export const Footer = () => {
 
 	return (
 		<footer className="mt-auto w-full border-t border-border pt-5 text-xs text-muted-foreground">
-			<div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+			<div className="mx-auto flex w-full max-w-6xl flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
 				<div className="flex items-start gap-3">
 					<img
 						alt=""
@@ -22,15 +22,15 @@ export const Footer = () => {
 						>
 							inelcom
 						</Link>
-						<p className="pt-1 text-[0.6875rem]">
+						<p className="pt-1 text-xs">
 							Herramientas internas para SAI.
 						</p>
 					</div>
 				</div>
 				<div className="flex items-center justify-between gap-5 sm:justify-end">
-					<p className="text-[0.6875rem]">Pau García Chiner · {year}</p>
+					<p className="text-xs">Pau García Chiner · {year}</p>
 					<a
-						className="group inline-flex items-center gap-1.5 text-[0.6875rem] transition-colors hover:text-foreground"
+						className="group inline-flex items-center gap-1.5 text-xs transition-colors hover:text-foreground"
 						href="#top"
 					>
 						Volver arriba

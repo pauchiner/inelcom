@@ -54,11 +54,11 @@ export const Header = () => {
 
 	return (
 		<header className="fixed inset-x-0 top-0 z-50 border-b border-border bg-background/80 backdrop-blur-md">
-			<div className="flex h-12 w-full items-center justify-between gap-4 px-6">
+			<div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 px-6">
 				<div className="relative flex min-w-0 items-center">
 					<Link
 						aria-hidden={!isHome}
-						className={`group flex items-center gap-2.5 transition-all duration-300 focus-visible:ring-1 focus-visible:ring-ring/50 focus-visible:outline-none ${isHome ? 'translate-x-0 opacity-100' : 'pointer-events-none -translate-x-3 opacity-0'}`}
+						className={`group flex items-center gap-2.5 transition-[opacity,transform] duration-300 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:outline-none ${isHome ? 'translate-x-0 opacity-100' : 'pointer-events-none -translate-x-3 opacity-0'}`}
 						tabIndex={isHome ? 0 : -1}
 						to="/"
 					>
@@ -77,7 +77,7 @@ export const Header = () => {
 					</Link>
 					<div
 						aria-hidden={isHome}
-						className={`absolute inset-y-0 left-0 flex items-center gap-2 transition-all duration-300 ${isHome ? 'pointer-events-none translate-x-3 opacity-0' : 'translate-x-0 opacity-100'}`}
+						className={`absolute inset-y-0 left-0 flex items-center gap-2 transition-[opacity,transform] duration-300 ${isHome ? 'pointer-events-none translate-x-3 opacity-0' : 'translate-x-0 opacity-100'}`}
 					>
 						<Button
 							aria-label="Volver a la página anterior"

@@ -49,13 +49,13 @@ chmod +x ./${props.scriptName}
 	};
 
 	return (
-		<Card className="h-full">
+		<Card className="h-full transition-[background-color,border-color,transform] duration-[250ms] hover:-translate-y-0.5 hover:bg-muted/40 hover:border-foreground/30">
 			<CardHeader>
 				<CardTitle className="flex flex-row items-center gap-2 text-base font-bold [&>svg]:size-5">
 					{props.icon}
 					{props.title}
 				</CardTitle>
-				<CardDescription>{props.description}</CardDescription>
+				<CardDescription className="font-sans text-sm leading-relaxed">{props.description}</CardDescription>
 			</CardHeader>
 			<CardContent className="mt-auto">
 				<CodeBlock size="sm">

@@ -58,6 +58,9 @@ export function hostCount(prefix: number): number {
 }
 
 export function describeSubnet(cidr: string): Subnet | null {
+	if (cidr.trim().split('/').length > 2) {
+		return null;
+	}
 	const [addressPart, prefixPart] = cidr.split('/');
 	const address = parseIpv4(addressPart);
 	if (address === null) {

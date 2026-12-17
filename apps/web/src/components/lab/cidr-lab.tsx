@@ -15,10 +15,10 @@ const BIT_COUNT = 8;
 function Stat({label, value}: {label: string; value: string}) {
 	return (
 		<div className="flex min-w-0 flex-col gap-0.5 border-l pl-2">
-			<dt className="text-[0.5625rem] tracking-wide text-muted-foreground uppercase">
+		<dt className="text-xs tracking-wide text-muted-foreground uppercase">
 				{label}
 			</dt>
-			<dd className="truncate font-mono text-[0.6875rem]">{value}</dd>
+			<dd className="truncate font-mono text-xs">{value}</dd>
 		</div>
 	);
 }
@@ -42,7 +42,7 @@ function Results({subnet}: {subnet: Subnet}) {
 				<Stat label="Broadcast" value={broadcast} />
 				<Stat label="Hosts" value={subnet.hosts.toLocaleString('es-ES')} />
 			</dl>
-			<p className="text-[0.625rem] text-muted-foreground">
+			<p className="font-sans text-xs text-muted-foreground">
 				Rango útil{' '}
 				<span className="font-mono text-foreground">
 					{first} – {last}
@@ -93,7 +93,7 @@ export function CidrLab() {
 					<Label htmlFor="cidr-input">Dirección</Label>
 					<span
 						className={cn(
-							'text-[0.625rem]',
+							'text-xs',
 							invalid ? 'text-destructive' : 'text-muted-foreground'
 						)}
 					>
@@ -112,7 +112,7 @@ export function CidrLab() {
 			</div>
 
 			<div className="flex flex-col gap-2">
-				<div className="flex items-center justify-between text-[0.625rem] text-muted-foreground">
+				<div className="flex items-center justify-between text-xs text-muted-foreground">
 					<span>Prefijo</span>
 					<span className="font-mono text-foreground">/{prefix}</span>
 				</div>
@@ -139,7 +139,7 @@ export function CidrLab() {
 									return (
 										<span
 											className={cn(
-												'flex h-5 items-center justify-center border text-[0.4375rem] leading-none transition-colors duration-500',
+													'flex h-6 items-center justify-center border text-[0.625rem] leading-none transition-colors duration-[250ms]',
 												isNetwork
 													? 'border-foreground/20 bg-foreground text-background'
 													: 'border-border text-muted-foreground/70'
@@ -154,7 +154,7 @@ export function CidrLab() {
 									);
 								})}
 						</div>
-						<p className="pt-1 text-center text-[0.625rem] text-muted-foreground">
+						<p className="pt-1 text-center text-xs text-muted-foreground">
 							{subnet ? octets[octet] : '—'}
 						</p>
 					</div>
@@ -164,7 +164,7 @@ export function CidrLab() {
 			{subnet ? (
 				<Results subnet={subnet} />
 			) : (
-				<p className="border border-dashed p-2 text-[0.625rem] text-muted-foreground">
+				<p className="border border-dashed p-2 text-xs text-muted-foreground">
 					Escribe una dirección IPv4 con prefijo, por ejemplo{' '}
 					<span className="font-mono">192.168.1.10/24</span>.
 				</p>

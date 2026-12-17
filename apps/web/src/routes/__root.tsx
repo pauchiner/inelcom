@@ -10,6 +10,7 @@ import {useEffect} from 'react';
 import {Footer} from '../components/footer';
 import {Header} from '../components/header';
 import appCss from '../styles.css?url';
+import {securityHeaders} from '@/lib/security-headers';
 
 export const Route = createRootRoute({
 	head: () => ({
@@ -32,6 +33,7 @@ export const Route = createRootRoute({
 			}
 		]
 	}),
+	headers: () => securityHeaders(),
 	component: RootLayout,
 	notFoundComponent: () => (
 		<main className="container mx-auto p-4 pt-16">

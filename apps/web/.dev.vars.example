@@ -1,0 +1,17 @@
+# Server-only settings. For local Cloudflare Vite, copy to .dev.vars; for Workers use secrets.
+DATABASE_URL=postgresql://user:password@host/database?sslmode=verify-full
+AUTH_BASE_URL=http://localhost:3000
+AUTH_SECRET=replace-with-a-random-secret-at-least-32-characters-long
+ADMIN_EMAIL=your-admin-email@example.com
+SMTP_HOST=smtp.resend.com
+SMTP_PORT=465
+SMTP_SECURITY=tls
+SMTP_USERNAME=resend
+# Resend uses an API key as the SMTP password, without using the HTTP API.
+SMTP_PASSWORD=replace-with-resend-smtp-password
+# Must be a sender on a domain verified in Resend.
+SMTP_FROM=login@pauchiner.dev
+# Comma-separated Cloudflare proxy CIDRs. Required outside local development.
+TRUSTED_PROXY_CIDRS=127.0.0.1/32
+# Must match the MCP Worker's resource exactly. Use the HTTPS URL in production.
+MCP_RESOURCE=http://localhost:8787/mcp
