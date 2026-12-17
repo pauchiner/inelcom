@@ -6,6 +6,9 @@ Inelcom portal: a set of IT tools/scripts for the SAI platform. Monorepo (Turbor
 
 - `apps/web` — TanStack Start app (Vite, React, Tailwind 4, shadcn/ui). Entry: `src/router.tsx`, routes in `src/routes/`.
 - `apps/mcp` — Cloudflare Worker (`@inelcom/mcp`, `sai-knowledge-mcp`) exposing `knowledge/` as a remote MCP server. Knowledge is Spanish Markdown + YAML frontmatter; generated files go in `src/generated/`.
+- `packages/db` — shared server-only Neon/PostgreSQL client, Drizzle schema and migrations (`@inelcom/db`).
+- `packages/auth` — Better Auth configuration and adapter; depends on `@inelcom/db`.
+- `packages/email` — shared server-only SMTP delivery, configured for Resend without its HTTP API.
 - `packages/ui` — shared UI primitives (`Button`, `Card`, `CodeBlock`, `cn`). Exports TypeScript source directly.
 - `packages/tsconfig` — shared base `tsconfig` (`@inelcom/tsconfig`).
 
@@ -23,6 +26,9 @@ Rules: apps may depend on packages; packages never on apps; no deep imports (`@i
 - Single package: `bun run --filter @inelcom/web <script>` (or `@inelcom/ui`, `@inelcom/mcp`).
 
 ## Codegen / generated files
+
+- `packages/db/src/schema/better-auth.ts` is generated from the auth configuration — regenerate with `bun run --filter @inelcom/auth db:schema`, then format it.
+- Database migrations live in `packages/db/drizzle/`. Generate with `bun run --filter @inelcom/db db:generate`; do not edit already-applied SQL or its journal.
 
 - `apps/web/src/routeTree.gen.ts` is generated — do not edit by hand. Regenerate with `bun run --filter @inelcom/web generate-routes`.
 - `apps/mcp/src/generated/**` is generated from `apps/mcp/knowledge/**/*.md` — do not edit by hand. Regenerate with `bun run --filter @inelcom/mcp knowledge:build` (or `knowledge:build:dev` to include drafts).

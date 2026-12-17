@@ -1,0 +1,34 @@
+{
+	"name": "@inelcom/db",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts",
+		"./mcp": "./src/mcp.ts",
+		"./schema": "./src/schema/index.ts",
+		"./package.json": "./package.json"
+	},
+	"scripts": {
+		"check": "tsc --noEmit",
+		"lint": "biome lint",
+		"test": "bun test",
+		"db:generate": "drizzle-kit generate",
+		"db:check": "drizzle-kit check",
+		"db:migrate": "bun scripts/migrate.ts"
+	},
+	"dependencies": {
+		"@neondatabase/serverless": "1.2.0",
+		"drizzle-orm": "0.45.4"
+	},
+	"devDependencies": {
+		"@types/pg": "^8.23.1",
+		"drizzle-kit": "0.31.11",
+		"pg": "^8.23.1",
+		"@electric-sql/pglite": "^0.5.16",
+		"@inelcom/tsconfig": "workspace:*",
+		"@types/bun": "1.2.20",
+		"typescript": "^6.0.2",
+		"zod": "^4.6.7"
+	}
+}

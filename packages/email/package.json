@@ -1,0 +1,27 @@
+{
+	"name": "@inelcom/email",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"scripts": {
+		"check": "tsc --noEmit",
+		"lint": "biome lint",
+		"test": "bun test",
+		"smtp:verify": "bun scripts/verify-smtp.ts"
+	},
+	"dependencies": {
+		"nodemailer": "10.5.0",
+		"zod": "^4.6.7"
+	},
+	"devDependencies": {
+		"@inelcom/tsconfig": "workspace:*",
+		"@types/bun": "1.2.20",
+		"@types/nodemailer": "8.0.2",
+		"smtp-server": "3.21.4",
+		"@types/smtp-server": "3.5.13",
+		"typescript": "^6.0.2"
+	}
+}

@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1794553655891,
+      "tag": "0000_typical_eternity",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794561005037,
+      "tag": "0001_cooing_valeria_richards",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794573674721,
+      "tag": "0002_thick_lady_mastermind",
+      "breakpoints": true
+    }
+  ]
+}

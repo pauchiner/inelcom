@@ -1,0 +1,7 @@
+{
+	"extends": "@inelcom/tsconfig/base.tsconfig.json",
+	"include": ["src/**/*.ts", "test/**/*.ts", "scripts/**/*.ts"],
+	"compilerOptions": {
+		"types": ["bun"]
+	}
+}
