@@ -20,6 +20,9 @@ readonly ICON_FILE="${ICON_DIR}/app.png"
 readonly DESKTOP_FILE="/usr/share/applications/packettracer.desktop"
 readonly PACKETTRACER_APP="/opt/pt/packettracer.AppImage"
 readonly EULA_STATE_DIR=".local/.packettracer"
+# pt-manage.sh (dentro del AppImage) busca "eula-<nombre del producto>", con los
+# espacios sustituidos por "_".
+readonly EULA_FILE_NAME="eula-Cisco_Packet_Tracer_${VERSION}"
 
 DESKTOP_TMP=""
 TEMP_DIR=""
@@ -58,13 +61,15 @@ log_task() {
     local message="$1"
     shift
 
+    # stdin siempre desde /dev/null: si algo pregunta, no debe leer el propio
+    # script (curl | bash) ni quedarse esperando una respuesta invisible.
     if [[ ! -t 1 ]]; then
-        "$@" >>"$LOG_FILE" 2>&1
+        "$@" </dev/null >>"$LOG_FILE" 2>&1
         return $?
     fi
 
     local frames='|/-\' frame_index=0 pid status
-    "$@" >>"$LOG_FILE" 2>&1 &
+    "$@" </dev/null >>"$LOG_FILE" 2>&1 &
     pid=$!
 
     while kill -0 "$pid" 2>/dev/null; do
@@ -171,7 +176,7 @@ check_requirements() {
 prepare_system() {
     log_step "Preparando el sistema"
 
-    log_task "Configurando paquetes pendientes" sudo dpkg --configure -a ||
+    log_task "Configurando paquetes pendientes" sudo env -u SUDO_USER DEBIAN_FRONTEND=noninteractive dpkg --configure -a ||
         die "No se han podido configurar los paquetes pendientes."
 
     log_info "Eliminando paquetes anteriores"
@@ -181,7 +186,8 @@ prepare_system() {
             grep -qx 'install ok installed'; then
             found_old_package=1
             log_task "Eliminando paquete anterior: ${old_package}" \
-                sudo apt-get remove --purge -y -qq "$old_package" ||
+                sudo env -u SUDO_USER DEBIAN_FRONTEND=noninteractive \
+                apt-get remove --purge -y -qq "$old_package" ||
                 die "No se ha podido eliminar el paquete ${old_package}."
         fi
     done
@@ -224,7 +230,8 @@ prepare_system() {
             "${home}/.config/Cisco-PacketTracer" \
             "${home}/.config/packettracer" \
             "${home}/.local/share/PacketTracer" \
-            "${home}/PacketTracer" ||
+            "${home}/PacketTracer" \
+            "${home}/${EULA_STATE_DIR}/active-version" ||
             die "Error eliminando configuraciones de ${username}."
 
         users_checked=$((users_checked + 1))
@@ -303,11 +310,19 @@ install_package() {
 
     # El paquete ya trae las dependencias ajustadas; APT las resuelve con los
     # repositorios del propio sistema.
+    #
+    # El postinst ejecuta "packettracer --pt-activate", que muestra la EULA en
+    # modo texto (less + select) salvo con DEBIAN_FRONTEND=noninteractive. Sin
+    # terminal, ese menú se repite indefinidamente y la instalación se congela.
+    # Además usa el home de SUDO_USER y deja ahí archivos de root; sin
+    # SUDO_USER la activación se hace en /root y cada usuario se activa al
+    # abrir Packet Tracer por primera vez.
     log_task "Instalando el paquete DEB" \
-        sudo apt-get install -y -qq -o APT::Sandbox::User=root "$DEB_FILE" ||
+        sudo env -u SUDO_USER DEBIAN_FRONTEND=noninteractive \
+        apt-get install -y -qq -o APT::Sandbox::User=root "$DEB_FILE" ||
         die "La instalación del paquete ha fallado."
 
-    log_task "Configurando los paquetes instalados" sudo dpkg --configure -a ||
+    log_task "Configurando los paquetes instalados" sudo env -u SUDO_USER DEBIAN_FRONTEND=noninteractive dpkg --configure -a ||
         die "No se han podido configurar los paquetes después de la instalación."
 
     if ! dpkg-query -W -f='${Status}\n' packettracer 2>/dev/null |
@@ -331,7 +346,7 @@ provision_eula_state() {
         die "No se encuentra el ejecutable esperado: $PACKETTRACER_APP"
 
     TEMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/packettracer-eula.XXXXXX")"
-    local eula_file="${TEMP_DIR}/eula-"
+    local eula_file="${TEMP_DIR}/${EULA_FILE_NAME}"
 
     cat > "$eula_file" <<'EULA'
 Cisco Packet Tracer Software License Agreement
@@ -341,7 +356,7 @@ EULA
 
     sudo install -d -o root -g root -m 755 "/etc/skel/${EULA_STATE_DIR}"
     sudo install -o root -g root -m 644 "$eula_file" \
-        "/etc/skel/${EULA_STATE_DIR}/eula-"
+        "/etc/skel/${EULA_STATE_DIR}/${EULA_FILE_NAME}"
 
     uid_min="$(awk '$1 == "UID_MIN" { print $2; exit }' \
         /etc/login.defs 2>/dev/null || true)"
@@ -365,7 +380,7 @@ EULA
 
         sudo install -d -o "$uid" -g "$gid" -m 755 "$user_state_dir"
         sudo install -o "$uid" -g "$gid" -m 644 "$eula_file" \
-            "${user_state_dir}/eula-"
+            "${user_state_dir}/${EULA_FILE_NAME}"
 
         log_info "Estado de la EULA preparado para ${username}."
         configured=$((configured + 1))
